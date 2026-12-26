@@ -1,0 +1,39 @@
+# Supabackups: backup diário dos seus projetos Supabase, no seu GitHub Actions.
+# - schedule: todo dia às 06:00 UTC (03h de Brasília). O GitHub pode atrasar o início em alguns
+#   minutos nos horários cheios. Para mudar o horário, troque o cron.
+# - workflow_dispatch: botões "Fazer backup agora" e "Testar conexão" do painel, ou manual pela
+#   aba Actions (projeto_id para um projeto, ou nada para a rotina do dia).
+# Os secrets (SUPABACKUPS_WORKER_TOKEN e SUPABACKUPS_DB_<REF>) são gravados pelo painel.
+name: Backup
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      projeto_id:
+        description: "Id do projeto (vazio = rotina do dia)"
+        required: false
+        default: ""
+      execucao_id:
+        description: "Id da execução criada pelo painel (preenchido pelo painel)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-${{ inputs.projeto_id || inputs.execucao_id || 'rotina' }}
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: fdtec/supabackups-action@v1
+        with:
+          segredos: ${{ toJSON(secrets) }}
+          projeto-id: ${{ inputs.projeto_id }}
+          execucao-id: ${{ inputs.execucao_id }}
