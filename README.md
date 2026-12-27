@@ -14,8 +14,9 @@ no GitHub Actions da sua conta.
 
 ## O que tem aqui
 
-Só o workflow [`.github/workflows/backup.yml`](.github/workflows/backup.yml): ele roda todo dia às
-06:00 UTC (03h de Brasília) e quando o painel pede ("Fazer backup agora", "Testar conexão"), e chama a
+Só o workflow [`.github/workflows/backup.yml`](.github/workflows/backup.yml): ele roda quando o
+painel pede (a rotina do dia às 06:00 UTC, 03h de Brasília, "Fazer backup agora" e "Testar
+conexão"), com uma reserva agendada às 08:30 UTC que não repete o que já rodou, e chama a
 action central [`fdtec/supabackups-action`](https://github.com/fdtec/supabackups-action), que faz
 o dump, criptografa com a sua chave e envia o arquivo.
 
